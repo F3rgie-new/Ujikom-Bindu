@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <h1> Dashboard Led</h1>
+    <div class="container">
+
+        <div class="lamp">
+
+            <div class="head" id="head"></div>
+            <div class="threshold"></div>
+            <div class="feet"></div>
+
+        </div>
+
+        <div class="button" style="display: flex; gap: 10px;">
+
+            <button id="onRed" onclick="lamp('Lamp1', 1)"> Turn Red </button>
+            <button id="offRed" onclick="lamp('Lamp1', 0)"> Off Red </button>
+
+            <button id="onGreen" onclick="lamp('Lamp2', 1)"> Turn Green </button>
+            <button id="offGreen" onclick="lamp('Lamp2', 0)"> Off Green </button>
+
+            <button id="onBlue" onclick="lamp('Lamp3', 1)"> Turn Blue </button>
+            <button id="offBlue" onclick="lamp('Lamp3', 0)"> Off Blue </button>
+
+        </div>
+
+        <div>
+            <span id="jarak" 
+            ></span>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js"
+        integrity="sha512-+k1pnlgt4F1H8L7t3z95o3/KO+o78INEcXTbnoJQ/F2VqDVhWoaiVml/OEHv9HsVgxUaVW+IbiZPUJQfF/YxZw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+        import {
+            onValue,
+            getDatabase,
+            ref,
+            set
+        } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-database.js";
+        // TODO: Add SDKs for Firebase products that you want to use
+        // https://firebase.google.com/docs/web/setup#available-libraries
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyA6V2oq2w9nzsrT2gZSQRzuE6AcGzcaRSs",
+            authDomain: "latihan12-k1.firebaseapp.com",
+            databaseURL: "https://latihan12-k1-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "latihan12-k1",
+            storageBucket: "latihan12-k1.firebasestorage.app",
+            messagingSenderId: "510215679760",
+            appId: "1:510215679760:web:9dbb519be7cd34fce57f95"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase();
+        const led = ref(db, "Led");
+        
+        const jarakRef = ref(db, "Sensor/distance/value");
+
+        window.lamp = function (lampu, status) {
+            set(ref(db, `Sensor/led/${lampu}`), status);
+            console.log(status === 1 ? "Lampu Dinyalakan" : "Lampu Dimatikan");
+        };
+        
+
+        onValue(jarakRef, (snapshot) => {
+            const jarak = snapshot.val();
+            document.getElementById("jarak").innerText = jarak + " cm";
+        });
+
+        db.ref("sensor/dht").on("value", function(snapshot){
+            document.getElementById("datadht").innerHTML = snapshot.val()
+        });
+
+        
+
+       
+
+    </script>
+</body>
+
+</html>

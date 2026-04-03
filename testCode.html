@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Light Control Modal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            background: #1e1e1e;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* MODAL */
+        .modal {
+            width: 320px;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* HEADER */
+        .modal h2 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .divider {
+            height: 2px;
+            background: #eee;
+            margin: 12px 0;
+        }
+
+        /* LED VISUAL */
+        .led-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 24px 0;
+        }
+
+        .led {
+            width: 90px;
+            height: 140px;
+            position: relative;
+        }
+
+        .led-head {
+            width: 90px;
+            height: 110px;
+
+            border-radius: 45px 45px 20px 20px;
+        }
+
+        .led-base {
+            width: 90px;
+            height: 10px;
+
+        }
+
+        .led-pin {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 6px;
+        }
+
+        .pin {
+            width: 10px;
+            height: 35px;
+            background: #cfcfcf;
+            border-radius: 2px;
+        }
+
+        /* TEMPLATE */
+        .template-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        /* SWITCH */
+        .switch {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .switch span {
+            font-size: 14px;
+        }
+
+        /* TOGGLE */
+        .toggle {
+            position: relative;
+            width: 42px;
+            height: 22px;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            background: #ccc;
+            border-radius: 20px;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            transition: .3s;
+        }
+
+        .slider::before {
+            content: "";
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 2px;
+            bottom: 2px;
+            background: white;
+            border-radius: 50%;
+            transition: .3s;
+        }
+
+        input:checked+.slider {
+            background: #4caf50;
+        }
+
+        input:checked+.slider::before {
+            transform: translateX(20px);
+        }
+
+        /* COLOR VARIANT */
+        .red input:checked+.slider {
+            background: #e53935;
+        }
+
+        .green input:checked+.slider {
+            background: #43a047;
+        }
+
+        .blue input:checked+.slider {
+            background: #1e88e5;
+        }
+
+        .mode-nav {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .mode-nav button {
+            flex: 1;
+            padding: 6px;
+            border: none;
+            border-radius: 8px;
+            background: #eee;
+            cursor: pointer;
+        }
+
+        .mode-nav button.active {
+            background: #222;
+            color: #fff;
+        }
+
+        .mode {
+            margin-top: 10px;
+        }
+
+        .mode.hidden {
+            display: none;
+        }
+
+        .mode input {
+            width: 100%;
+            margin-bottom: 6px;
+            padding: 6px;
+        }
+
+        .error {
+            border: 2px solid #e53935 !important;
+        }
+
+        .error-text {
+            color: #e53935;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="modal">
+        <h2>Light Control</h2>
+        <div class="divider"></div>
+
+        <!-- LED -->
+        <div class="led-wrapper">
+            <div class="led">
+                <div class="led-head" id="led"></div>
+                <div class="led-base"></div>
+                <div class="led-pin">
+                    <div class="pin"></div>
+                    <div class="pin"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NAVBAR MODE -->
+        <div class="mode-nav">
+            <button class="active" onclick="showMode('template')">Template</button>
+            <button onclick="showMode('analog')">Analog</button>
+            <button onclick="showMode('hex')">Hex</button>
+        </div>
+
+        <!-- TEMPLATE MODE -->
+        <div class="mode" id="template">
+            <div class="switch">
+                <span>Red</span><input type="checkbox" id="tRed">
+            </div>
+            <div class="switch">
+                <span>Green</span><input type="checkbox" id="tGreen">
+            </div>
+            <div class="switch">
+                <span>Blue</span><input type="checkbox" id="tBlue">
+            </div>
+        </div>
+
+        <!-- ANALOG MODE -->
+        <div class="mode hidden" id="analog">
+            <label>
+                R
+                <input type="number" id="aRed" min="0" max="255">
+                <div class="error-text" id="errR"></div>
+            </label>
+
+            <label>
+                G
+                <input type="number" id="aGreen" min="0" max="255">
+                <div class="error-text" id="errG"></div>
+            </label>
+
+            <label>
+                B
+                <input type="number" id="aBlue" min="0" max="255">
+                <div class="error-text" id="errB"></div>
+            </label>
+
+            <button onclick="applyAnalog()">Apply</button>
+        </div>
+
+        <!-- HEX MODE -->
+        <div class="mode hidden" id="hex">
+            <input type="text" id="hexInput" placeholder="#FFAA00">
+            <div class="error-text" id="errHex"></div>
+            <button onclick="applyHex()">Apply</button>
+        </div>
+    </div>
+    <script>
+        const led = document.getElementById("led");
+
+        function setLED(r, g, b) {
+            if (r === 0 && g === 0 && b === 0) {
+                led.style.background = "#555";
+                led.style.boxShadow = "none";
+                return;
+            }
+            led.style.background = `rgb(${r},${g},${b})`;
+            led.style.boxShadow = `0 0 20px rgba(${r},${g},${b},0.8)`;
+        }
+
+        /* MODE SWITCH */
+        function showMode(mode) {
+            document.querySelectorAll(".mode").forEach(m => m.classList.add("hidden"));
+            document.getElementById(mode).classList.remove("hidden");
+
+            document.querySelectorAll(".mode-nav button").forEach(b => b.classList.remove("active"));
+            event.target.classList.add("active");
+        }
+
+        /* TEMPLATE */
+        ["tRed", "tGreen", "tBlue"].forEach(id => {
+            document.getElementById(id).addEventListener("change", () => {
+                setLED(
+                    tRed.checked ? 255 : 0,
+                    tGreen.checked ? 255 : 0,
+                    tBlue.checked ? 255 : 0
+                );
+            });
+        });
+
+        /* ANALOG */
+        function applyAnalog() {
+            setLED(
+                +aRed.value || 0,
+                +aGreen.value || 0,
+                +aBlue.value || 0
+            );
+        }
+
+        /* HEX */
+        function applyHex() {
+            let hex = hexInput.value.trim();
+
+            // Auto tambahkan #
+            if (!hex.startsWith("#")) {
+                hex = "#" + hex;
+            }
+
+            // Validasi hex #RRGGBB
+            const hexRegex = /^#([0-9a-fA-F]{6})$/;
+
+            // Reset error
+            hexInput.classList.remove("error");
+            errHex.innerText = "";
+
+            if (!hexRegex.test(hex)) {
+                hexInput.classList.add("error");
+                errHex.innerText = "Format hex tidak valid (contoh: FFAABB atau #FFAABB)";
+                return;
+            }
+
+            // Konversi ke RGB
+            const r = parseInt(hex.substr(1, 2), 16);
+            const g = parseInt(hex.substr(3, 2), 16);
+            const b = parseInt(hex.substr(5, 2), 16);
+
+            setLED(r, g, b);
+        }
+    </script>
+    <script>
+        function clearAnalogError() {
+            ["aRed", "aGreen", "aBlue"].forEach(id => {
+                document.getElementById(id).classList.remove("error");
+            });
+            ["errR", "errG", "errB"].forEach(id => {
+                document.getElementById(id).innerText = "";
+            });
+        }
+
+        function applyAnalog() {
+            clearAnalogError();
+
+            const r = Number(aRed.value);
+            const g = Number(aGreen.value);
+            const b = Number(aBlue.value);
+
+            let valid = true;
+
+            if (isNaN(r) || r < 0 || r > 255) {
+                aRed.classList.add("error");
+                errR.innerText = "Nilai harus 0–255";
+                valid = false;
+            }
+
+            if (isNaN(g) || g < 0 || g > 255) {
+                aGreen.classList.add("error");
+                errG.innerText = "Nilai harus 0–255";
+                valid = false;
+            }
+
+            if (isNaN(b) || b < 0 || b > 255) {
+                aBlue.classList.add("error");
+                errB.innerText = "Nilai harus 0–255";
+                valid = false;
+            }
+
+            if (!valid) return;
+
+            setLED(r, g, b);
+        }
+
+        /* HEX VALIDATION */
+        function applyHex() {
+            const hex = hexInput.value.trim();
+            errHex.innerText = "";
+            hexInput.classList.remove("error");
+
+            const hexRegex = /^#([0-9a-fA-F]{6})$/;
+
+            if (!hexRegex.test(hex)) {
+                hexInput.classList.add("error");
+                errHex.innerText = "Format hex tidak valid (contoh: #FFAABB)";
+                return;
+            }
+
+            const r = parseInt(hex.substr(1, 2), 16);
+            const g = parseInt(hex.substr(3, 2), 16);
+            const b = parseInt(hex.substr(5, 2), 16);
+
+            setLED(r, g, b);
+        }
+    </script>
+</body>
+
+</html>
