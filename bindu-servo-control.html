@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bindu — Servo Control</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES — Palet warna & token desain konsisten
+       ============================================================ */
+    :root {
+      --navy-900: #070e1a;
+      --navy-800: #0c1625;
+      --navy-700: #0f1e33;
+      --navy-600: #152845;
+      --navy-500: #1c3456;
+      --accent-blue: #4a9eff;
+      --accent-glow: rgba(74, 158, 255, 0.3);
+      --accent-dim: rgba(74, 158, 255, 0.12);
+      --text-primary: #e8f2ff;
+      --text-secondary: rgba(160, 200, 240, 0.65);
+      --text-muted: rgba(120, 160, 200, 0.4);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-dim: rgba(255, 255, 255, 0.1);
+      --track-color: #1a2d45;
+      --radius-modal: 22px;
+      --radius-btn: 12px;
+    }
+
+    /* ============================================================
+       RESET & BASE GLOBAL
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--navy-900);
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(15, 40, 80, 0.8) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(10, 30, 60, 0.6) 0%, transparent 50%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ============================================================
+       TOMBOL BUKA MODAL
+       ============================================================ */
+    .btn-open {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      background: var(--accent-dim);
+      border: 1px solid rgba(74, 158, 255, 0.25);
+      padding: 11px 24px;
+      border-radius: var(--radius-btn);
+      letter-spacing: 0.3px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-open:hover {
+      background: rgba(74, 158, 255, 0.2);
+      border-color: rgba(74, 158, 255, 0.4);
+      color: #7ec3ff;
+      transform: translateY(-1px);
+    }
+
+    /* ============================================================
+       MODAL — Ukuran dan Posisi
+       ============================================================ */
+    .modal-dialog {
+      max-width: 420px;
+      margin: auto;
+    }
+
+    /* ============================================================
+       MODAL CONTENT — Wadah Utama
+       ============================================================ */
+    .modal-content {
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-modal);
+      overflow: hidden;
+      /* Bayangan bertumpuk untuk kedalaman */
+      box-shadow:
+        0 0 0 1px var(--border-subtle),
+        0 20px 60px rgba(0, 0, 0, 0.7),
+        0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ============================================================
+       HEADER MODAL — Area Knob + Arc Dekoratif
+       ============================================================ */
+    .modal-header {
+      background: linear-gradient(180deg,
+        #0d1e35 0%,
+        #0e2040 50%,
+        #0c1a30 100%
+      );
+      border-bottom: none;
+      padding: 20px 20px 0;
+      min-height: 115px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+
+    /* Cahaya halus dari atas header */
+    .modal-header::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 120px;
+      background: radial-gradient(ellipse, rgba(74, 158, 255, 0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── Tombol Tutup × ── */
+    .btn-close-modal {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-dim);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      z-index: 10;
+      line-height: 1;
+    }
+    .btn-close-modal:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: scale(1.08);
+    }
+    .btn-close-modal span {
+      color: rgba(220, 235, 255, 0.7);
+      font-size: 18px;
+      font-weight: 300;
+      line-height: 1;
+      display: block;
+      margin-top: -1px;
+    }
+
+    /* ── Knob Bola Metalik ── */
+    .header-knob {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 32%,
+        #d4e4f4 0%,
+        #8baec8 40%,
+        #3d6080 75%,
+        #1e3a58 100%
+      );
+      box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.55),
+        0 2px 8px rgba(0, 0, 0, 0.4),
+        inset 0 2px 6px rgba(255, 255, 255, 0.2),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.3);
+      margin-top: 6px;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Busur Titik-Titik Dekoratif ── */
+    .header-deco-arc {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ============================================================
+       MODAL BODY — Area Konten Utama
+       ============================================================ */
+    .modal-body {
+      background: var(--navy-800);
+      padding: 26px 26px 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Cahaya ambient di sudut kanan bawah */
+    .modal-body::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(ellipse at 100% 100%,
+        rgba(30, 80, 160, 0.2) 0%,
+        transparent 65%
+      );
+      pointer-events: none;
+    }
+
+    /* ── Tombol Edit (Pojok Kanan) ── */
+    .btn-edit {
+      position: absolute;
+      top: 26px;
+      right: 26px;
+      width: 36px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+      z-index: 5;
+    }
+    .btn-edit:hover { background: rgba(255, 255, 255, 0.1); }
+    .btn-edit svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-secondary);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ── Judul & Subjudul ── */
+    .title-section {
+      text-align: center;
+      margin-bottom: 22px;
+      position: relative;
+      z-index: 1;
+    }
+    .modal-main-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.4px;
+      margin-bottom: 6px;
+    }
+    .modal-subtitle {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      letter-spacing: 0.1px;
+    }
+
+    /* ── Blok Metrik Nilai ── */
+    .metric-block {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 2px;
+    }
+    .metric-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .metric-row {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+    }
+    .metric-value {
+      font-size: 54px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+      letter-spacing: -3px;
+      /* Animasi smooth saat nilai berubah */
+      transition: color 0.3s ease;
+    }
+    .metric-value.updating {
+      color: var(--accent-blue);
+    }
+    .metric-unit {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding-bottom: 6px;
+    }
+    .metric-max {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-muted);
+      padding-bottom: 7px;
+    }
+
+    /* ── Gauge Area SVG ── */
+    .gauge-area {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      margin: 4px -26px 0;
+      height: 175px;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .gauge-svg {
+      width: 100%;
+      max-width: 380px;
+    }
+
+    /* ============================================================
+       FOOTER KONTROL — Slider & Tombol
+       ============================================================ */
+    .control-footer {
+      background: var(--navy-800);
+      padding: 18px 26px 22px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ── Slider Nilai ── */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .slider-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      min-width: 28px;
+    }
+    .servo-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--track-color);
+      outline: none;
+      cursor: pointer;
+    }
+    .servo-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%,
+        #c8ddf0, #5a9fd4 50%, #2a6090
+      );
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(74,158,255,0.3);
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+    .servo-slider::-webkit-slider-thumb:hover {
+      box-shadow: 0 2px 12px rgba(0,0,0,0.5), 0 0 0 4px rgba(74,158,255,0.3);
+    }
+    .servo-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #5a9fd4;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ── Tombol Preset ── */
+    .preset-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-preset {
+      flex: 1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 8px 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      letter-spacing: 0.2px;
+    }
+    .btn-preset:hover {
+      background: var(--accent-dim);
+      border-color: rgba(74, 158, 255, 0.3);
+      color: var(--accent-blue);
+    }
+    .btn-preset.active {
+      background: var(--accent-dim);
+      border-color: rgba(74, 158, 255, 0.4);
+      color: var(--accent-blue);
+    }
+
+    /* ============================================================
+       ANIMASI MASUK ELEMEN (saat modal terbuka)
+       ============================================================ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .modal.show .title-section   { animation: fadeUp 0.35s ease 0.08s both; }
+    .modal.show .metric-block    { animation: fadeUp 0.35s ease 0.15s both; }
+    .modal.show .gauge-area      { animation: fadeUp 0.4s  ease 0.22s both; }
+    .modal.show .control-footer  { animation: fadeUp 0.35s ease 0.28s both; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Tombol pemicu modal -->
+  <button class="btn-open" data-bs-toggle="modal" data-bs-target="#binduModal">
+    Open Servo Control
+  </button>
+
+
+  <!-- ============================================================
+       MODAL UTAMA — BINDU SERVO CONTROL
+       ============================================================ -->
+  <div class="modal fade" id="binduModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+
+        <!-- ── HEADER ── -->
+        <div class="modal-header">
+
+          <!-- Tombol tutup × -->
+          <div class="btn-close-modal" data-bs-dismiss="modal" aria-label="Tutup">
+            <span>&times;</span>
+          </div>
+
+          <!-- Knob bola metalik di tengah -->
+          <div class="header-knob"></div>
+
+          <!-- Busur titik-titik dekoratif -->
+          <svg class="header-deco-arc" width="340" height="72" viewBox="0 0 340 72" fill="none">
+            <path
+              d="M 30 70 A 145 145 0 0 1 310 70"
+              stroke="rgba(120,180,255,0.3)"
+              stroke-width="1"
+              stroke-dasharray="3 7"
+              fill="none"
+            />
+          </svg>
+
+        </div>
+        <!-- ── Akhir Header ── -->
+
+
+        <!-- ── BODY ── -->
+        <div class="modal-body">
+
+          <!-- Tombol edit -->
+          <div class="btn-edit" title="Edit">
+            <svg viewBox="0 0 24 24">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </div>
+
+          <!-- Judul & Subjudul -->
+          <div class="title-section">
+            <h5 class="modal-main-title">Bindu, Servo Control</h5>
+            <p class="modal-subtitle">Welcome back, Rizky Galih S</p>
+          </div>
+
+          <!-- Blok metrik nilai -->
+          <div class="metric-block">
+            <div class="metric-label">Degrees</div>
+            <div class="metric-row">
+              <!-- Elemen ini diupdate oleh JavaScript -->
+              <span class="metric-value" id="servoDisplay">90</span>
+              <span class="metric-unit">°</span>
+              <span class="metric-max">/ 180</span>
+            </div>
+          </div>
+
+          <!-- Area Gauge SVG -->
+          <div class="gauge-area">
+            <svg class="gauge-svg" viewBox="0 0 380 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+
+                <!-- Gradien track abu-abu gelap -->
+                <linearGradient id="trackGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%"   stop-color="#1a2d45"/>
+                  <stop offset="100%" stop-color="#162540"/>
+                </linearGradient>
+
+                <!-- Gradien progress biru -->
+                <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%"   stop-color="#1e5faa"/>
+                  <stop offset="100%" stop-color="#5aadff"/>
+                </linearGradient>
+
+                <!-- Gradien knob metalik -->
+                <radialGradient id="knobGrad" cx="36%" cy="32%" r="60%">
+                  <stop offset="0%"   stop-color="#d4e8f8"/>
+                  <stop offset="45%"  stop-color="#8ab8d8"/>
+                  <stop offset="100%" stop-color="#2a5878"/>
+                </radialGradient>
+
+                <!-- Glow knob -->
+                <filter id="knobGlow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
+                  <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                </filter>
+
+                <!-- Tekstur hatching -->
+                <pattern id="hatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(255,255,255,0.04)" stroke-width="3.5"/>
+                </pattern>
+
+                <!-- Clip untuk progress arc agar tidak melebihi track -->
+                <clipPath id="progressClip">
+                  <rect x="0" y="0" width="380" height="175"/>
+                </clipPath>
+
+              </defs>
+
+              <!--
+                Titik pusat busur: cx=190, cy=165
+                Radius luar: 148, dalam: 120 → tebal busur ±28px
+                Busur dari 180° ke 0° (kiri ke kanan, setengah lingkaran)
+              -->
+
+              <!-- Track penuh (latar abu-abu) -->
+              <path
+                d="M 42 165 A 148 148 0 0 1 338 165"
+                stroke="url(#trackGrad)"
+                stroke-width="28"
+                stroke-linecap="round"
+                fill="none"
+              />
+
+              <!-- Hatching di atas track -->
+              <path
+                d="M 42 165 A 148 148 0 0 1 338 165"
+                stroke="url(#hatch)"
+                stroke-width="28"
+                stroke-linecap="round"
+                fill="none"
+              />
+
+              <!--
+                Progress arc — diupdate oleh JavaScript via stroke-dasharray
+                Panjang busur setengah lingkaran (r=148): π × 148 ≈ 465
+              -->
+              <path
+                id="gaugeProgress"
+                d="M 42 165 A 148 148 0 0 1 338 165"
+                stroke="url(#progressGrad)"
+                stroke-width="28"
+                stroke-linecap="round"
+                fill="none"
+                stroke-dasharray="0 465"
+                style="transition: stroke-dasharray 0.6s cubic-bezier(0.4, 0, 0.2, 1);"
+              />
+
+              <!-- Efek cahaya di tepi progress (glow) -->
+              <path
+                id="gaugeGlow"
+                d="M 42 165 A 148 148 0 0 1 338 165"
+                stroke="rgba(90, 173, 255, 0.18)"
+                stroke-width="36"
+                stroke-linecap="round"
+                fill="none"
+                stroke-dasharray="0 465"
+                style="transition: stroke-dasharray 0.6s cubic-bezier(0.4, 0, 0.2, 1);"
+              />
+
+              <!-- Knob bulat pada ujung progress — posisi diupdate JS -->
+              <circle
+                id="gaugeKnob"
+                cx="190" cy="17"
+                r="0"
+                fill="url(#knobGrad)"
+                filter="url(#knobGlow)"
+                style="transition: cx 0.6s cubic-bezier(0.4,0,0.2,1), cy 0.6s cubic-bezier(0.4,0,0.2,1), r 0.3s ease;"
+              />
+              <!-- Highlight knob -->
+              <circle
+                id="gaugeKnobHL"
+                cx="190" cy="17"
+                r="0"
+                fill="rgba(255,255,255,0.25)"
+                style="transition: cx 0.6s cubic-bezier(0.4,0,0.2,1), cy 0.6s cubic-bezier(0.4,0,0.2,1), r 0.3s ease;"
+              />
+              <!-- Garis tengah knob -->
+              <line
+                id="gaugeKnobLine"
+                x1="190" y1="10" x2="190" y2="24"
+                stroke="rgba(255,255,255,0.5)"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                style="transition: x1 0.6s cubic-bezier(0.4,0,0.2,1), y1 0.6s cubic-bezier(0.4,0,0.2,1),
+                                  x2 0.6s cubic-bezier(0.4,0,0.2,1), y2 0.6s cubic-bezier(0.4,0,0.2,1);"
+              />
+
+            </svg>
+          </div>
+          <!-- ── Akhir Gauge Area ── -->
+
+        </div>
+        <!-- ── Akhir Body ── -->
+
+
+        <!-- ── FOOTER KONTROL ── -->
+        <div class="control-footer">
+
+          <!-- Slider untuk mengubah nilai servo -->
+          <div class="slider-row">
+            <span class="slider-label">0°</span>
+            <input
+              type="range"
+              class="servo-slider"
+              id="servoSlider"
+              min="0"
+              max="180"
+              value="90"
+              step="1"
+            />
+            <span class="slider-label" style="text-align:right;">180°</span>
+          </div>
+
+          <!-- Tombol preset nilai cepat -->
+          <div class="preset-row">
+            <button class="btn-preset" data-value="0">0°</button>
+            <button class="btn-preset" data-value="45">45°</button>
+            <button class="btn-preset active" data-value="90">90°</button>
+            <button class="btn-preset" data-value="135">135°</button>
+            <button class="btn-preset" data-value="180">180°</button>
+          </div>
+
+        </div>
+        <!-- ── Akhir Footer Kontrol ── -->
+
+      </div>
+    </div>
+  </div>
+  <!-- ── Akhir Modal ── -->
+
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ============================================================
+       KONFIGURASI GAUGE
+       Semua konstanta geometri busur ada di sini
+       ============================================================ */
+    const GAUGE = {
+      cx: 190,       // Titik pusat X busur
+      cy: 165,       // Titik pusat Y busur
+      r: 148,        // Radius busur
+      arcLength: Math.PI * 148, // Panjang total setengah busur ≈ 465
+      maxDeg: 180    // Nilai maksimum derajat
+    };
+
+    /* ============================================================
+       ELEMEN DOM — Referensi semua elemen yang akan dimanipulasi
+       ============================================================ */
+    const elDisplay  = document.getElementById('servoDisplay');
+    const elProgress = document.getElementById('gaugeProgress');
+    const elGlow     = document.getElementById('gaugeGlow');
+    const elKnob     = document.getElementById('gaugeKnob');
+    const elKnobHL   = document.getElementById('gaugeKnobHL');
+    const elKnobLine = document.getElementById('gaugeKnobLine');
+    const elSlider   = document.getElementById('servoSlider');
+    const elPresets  = document.querySelectorAll('.btn-preset');
+
+    /* ============================================================
+       FUNGSI UTAMA: updateGauge(value)
+       Memperbarui semua elemen visual berdasarkan nilai derajat
+       @param {number} value - nilai derajat (0–180)
+       ============================================================ */
+    function updateGauge(value) {
+      // Pastikan nilai dalam batas 0–180
+      const deg = Math.max(0, Math.min(180, value));
+
+      // Hitung rasio (0.0 – 1.0)
+      const ratio = deg / GAUGE.maxDeg;
+
+      // ── 1. Update angka tampilan ──
+      elDisplay.textContent = deg;
+
+      // ── 2. Animasi flash warna saat berubah ──
+      elDisplay.classList.add('updating');
+      clearTimeout(elDisplay._flashTimer);
+      elDisplay._flashTimer = setTimeout(() => {
+        elDisplay.classList.remove('updating');
+      }, 400);
+
+      // ── 3. Update stroke-dasharray progress arc ──
+      //    panjang terisi = ratio × panjang total
+      const filled = ratio * GAUGE.arcLength;
+      const empty  = GAUGE.arcLength - filled;
+      elProgress.setAttribute('stroke-dasharray', `${filled} ${empty}`);
+      elGlow.setAttribute('stroke-dasharray', `${filled} ${empty}`);
+
+      // ── 4. Hitung posisi knob di ujung arc ──
+      //    Sudut mulai dari kiri (π) berlawanan jarum jam ke kanan (0)
+      //    angle = π - (ratio × π) → bergerak dari kiri ke kanan
+      const angle = Math.PI - ratio * Math.PI; // dalam radian
+      const kx = GAUGE.cx + GAUGE.r * Math.cos(angle);
+      const ky = GAUGE.cy - GAUGE.r * Math.sin(angle);
+
+      // ── 5. Update posisi knob ──
+      const knobR = deg > 0 && deg < 180 ? 14 : 0; // Sembunyikan di ujung ekstrem
+      elKnob.setAttribute('cx', kx.toFixed(2));
+      elKnob.setAttribute('cy', ky.toFixed(2));
+      elKnob.setAttribute('r', deg === 0 ? 0 : knobR);
+
+      elKnobHL.setAttribute('cx', (kx - 4).toFixed(2));
+      elKnobHL.setAttribute('cy', (ky - 4).toFixed(2));
+      elKnobHL.setAttribute('r', deg === 0 ? 0 : 6);
+
+      // ── 6. Garis indikator di tengah knob (searah radius) ──
+      const lineLen = 8;
+      elKnobLine.setAttribute('x1', (kx + Math.cos(angle) * (-lineLen)).toFixed(2));
+      elKnobLine.setAttribute('y1', (ky - Math.sin(angle) * (-lineLen)).toFixed(2));
+      elKnobLine.setAttribute('x2', (kx + Math.cos(angle) * lineLen).toFixed(2));
+      elKnobLine.setAttribute('y2', (ky - Math.sin(angle) * lineLen).toFixed(2));
+
+      // ── 7. Sinkronkan slider ──
+      elSlider.value = deg;
+
+      // ── 8. Update tombol preset aktif ──
+      elPresets.forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.value) === deg);
+      });
+    }
+
+    /* ============================================================
+       EVENT: Slider bergerak → update gauge
+       ============================================================ */
+    elSlider.addEventListener('input', (e) => {
+      updateGauge(parseInt(e.target.value));
+    });
+
+    /* ============================================================
+       EVENT: Klik tombol preset → set nilai langsung
+       ============================================================ */
+    elPresets.forEach(btn => {
+      btn.addEventListener('click', () => {
+        updateGauge(parseInt(btn.dataset.value));
+      });
+    });
+
+    /* ============================================================
+       INISIALISASI: Jalankan saat modal pertama kali terbuka
+       Animasi gauge dari 0 → nilai awal (90°)
+       ============================================================ */
+    const binduModal = document.getElementById('binduModal');
+
+    binduModal.addEventListener('shown.bs.modal', () => {
+      // Mulai dari 0, animasi ke 90
+      updateGauge(0); // reset dulu tanpa transisi
+      setTimeout(() => {
+        updateGauge(90);
+      }, 80); // delay kecil agar CSS transition aktif
+    });
+
+    /* ============================================================
+       RESET: Saat modal ditutup, kembalikan ke posisi default
+       ============================================================ */
+    binduModal.addEventListener('hide.bs.modal', () => {
+      updateGauge(0);
+    });
+  </script>
+
+</body>
+</html>

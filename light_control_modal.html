@@ -1,0 +1,176 @@
+
+<div style="min-height: 500px; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; border-radius: var(--border-radius-lg);">
+
+  <div class="custom-modal" id="lightModal" style="
+    border-radius: 20px;
+    overflow: hidden;
+    border: none;
+    width: 400px;
+    background: transparent;
+    transform: scale(0.85) translateY(30px);
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s ease;
+  ">
+
+    <div class="patterns" style="
+      width: 100%;
+      height: 120px;
+      background-color: #fff16f;
+      background-image: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.15) 0%, transparent 60%),
+                        radial-gradient(circle at 80% 20%, rgba(255,200,0,0.2) 0%, transparent 50%);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      justify-content: flex-end;
+      padding: 12px;
+      box-sizing: border-box;
+    ">
+      <button id="closeBtn" style="
+        width: 28px; height: 28px;
+        background: rgba(0,0,0,0.1);
+        border: none;
+        font-size: 20px;
+        font-weight: bold;
+        cursor: pointer;
+        line-height: 1;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        color: rgba(0,0,0,0.5);
+        transition: background 0.15s, transform 0.15s;
+      " onmouseenter="this.style.background='rgba(0,0,0,0.2)'; this.style.transform='scale(1.1)'"
+         onmouseleave="this.style.background='rgba(0,0,0,0.1)'; this.style.transform='scale(1)'"
+      >&times;</button>
+    </div>
+
+    <div class="form-section" style="
+      width: 100%;
+      background: #fff;
+      margin-top: -24px;
+      border-radius: 20px;
+      padding: 24px 20px 20px;
+      box-sizing: border-box;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    ">
+      <div style="display: flex; flex-direction: column; gap: 5px; text-align: center; width: 100%;">
+        <span style="font-size: 18px; font-weight: 700; color: #1a1a1a; font-family: 'Plus Jakarta Sans', sans-serif;">Bindu, Light Control</span>
+        <span style="font-size: 11px; font-weight: 500; color: #888; font-family: 'Plus Jakarta Sans', sans-serif;">Welcome back, Rizky Galih S</span>
+      </div>
+
+      <div style="margin-top: 24px; display: flex; gap: 12px; width: 100%;">
+        <div id="colorPalette" style="
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 6px;
+          flex: 1;
+        "></div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; align-items: center;">
+          <span id="colorPreview" style="
+            background-color: #ff0000;
+            width: 50px; height: 50px;
+            border-radius: 8px;
+            border: 2px solid rgba(0,0,0,0.08);
+            transition: background-color 0.2s ease;
+          "></span>
+          <button id="applyBtn" style="
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #1a1a1a;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.15s;
+            white-space: nowrap;
+          "
+          onmouseenter="this.style.background='#333'"
+          onmouseleave="this.style.background='#1a1a1a'"
+          onmousedown="this.style.transform='scale(0.95)'"
+          onmouseup="this.style.transform='scale(1)'"
+          >Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="applyToast" style="
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(60px);
+  background: #1a1a1a; color: #fff; padding: 10px 20px; border-radius: 20px;
+  font-size: 13px; font-weight: 500; opacity: 0;
+  transition: opacity 0.25s, transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none; z-index: 999;
+">Color applied!</div>
+
+<script>
+const colors = [
+  '#ff4444','#ff7f00','#ffcc00','#a8e063','#56ab2f',
+  '#00c6ff','#4a90e2','#7b4fff','#d63af9','#ff69b4',
+  '#ff0000','#ff6b35','#fff16f','#b2f5ea','#38ef7d',
+  '#1a1a2e','#16213e','#0f3460','#533483','#e94560',
+];
+
+const palette = document.getElementById('colorPalette');
+const preview = document.getElementById('colorPreview');
+const modal = document.getElementById('lightModal');
+let selectedColor = '#ff0000';
+
+colors.forEach(c => {
+  const btn = document.createElement('button');
+  btn.style.cssText = `
+    width: 100%; height: 28px; border: none; border-radius: 5px;
+    background-color: ${c}; cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    outline: 2px solid transparent;
+  `;
+  btn.addEventListener('mouseenter', () => {
+    btn.style.transform = 'scale(1.15)';
+    btn.style.boxShadow = '0 2px 8px rgba(0,0,0,0.25)';
+  });
+  btn.addEventListener('mouseleave', () => {
+    if (selectedColor !== c) {
+      btn.style.transform = 'scale(1)';
+      btn.style.boxShadow = 'none';
+    }
+  });
+  btn.addEventListener('click', () => {
+    selectedColor = c;
+    preview.style.backgroundColor = c;
+    document.querySelectorAll('#colorPalette button').forEach(b => {
+      b.style.outline = '2px solid transparent';
+      b.style.transform = 'scale(1)';
+    });
+    btn.style.outline = '2px solid #1a1a1a';
+    btn.style.transform = 'scale(1.15)';
+  });
+  palette.appendChild(btn);
+});
+
+document.getElementById('applyBtn').addEventListener('click', () => {
+  const toast = document.getElementById('applyToast');
+  toast.style.opacity = '1';
+  toast.style.transform = 'translateX(-50%) translateY(0)';
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(-50%) translateY(60px)';
+  }, 1800);
+});
+
+document.getElementById('closeBtn').addEventListener('click', () => {
+  modal.style.transform = 'scale(0.85) translateY(30px)';
+  modal.style.opacity = '0';
+  setTimeout(() => {
+    modal.style.display = 'none';
+  }, 280);
+});
+
+requestAnimationFrame(() => {
+  setTimeout(() => {
+    modal.style.transform = 'scale(1) translateY(0)';
+    modal.style.opacity = '1';
+  }, 80);
+});
+</script>

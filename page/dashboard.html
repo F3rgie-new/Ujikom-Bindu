@@ -1,11 +1,192 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bindu - Dashboard</title>
+
+    <link rel="icon" href="../assets/icon/logo/favicon.svg" type="image/x-icon">
+    <link rel="stylesheet" href="/style/main.css">
+    <link rel="stylesheet" href="/style/dashboard.css">
+
+
+
 </head>
-<body>
-    
+
+<body class="flex">
+    <div class="left">
+
+        <div class="side-bar">
+            <img src="/assets/icon/logo/Logo.svg" alt="logo">
+
+
+        </div>
+
+    </div>
+    <div class="right flex-1" style="padding: 35px 76px; background-color: #e2e2e2;">
+
+        <div class="header flex between items-center" style=" height: 80px; ;">
+
+            <p class="text plus-jakarta-sans-bold" style="font-size: 65px;"> Welcome Back </p>
+
+            <div class="avatar">
+                <img class="avatar circle" src="../assets/icon/avatar/avatar.svg">
+            </div>
+
+        </div>
+
+        <div class="content flex" style="gap: 25px;">
+
+            <div class="left" style=" width: 800px; height: 770px;">
+
+                <div class="crumble">
+                    <p class="plus-jakarta-sans-medium opacity-50" style="font-size: 30px;">Dashboard</p>
+                </div>
+
+                <div class="card-wrapper flex flex-column" style="margin-top: 50px; gap: 25px;">
+
+                    <div class="row-1 flex" style="gap: 25px;">
+                        <a href="/page/landingPage.html" style="text-decoration: none; color:#000000;">
+                        <div class="box-danger">
+
+                                <p class="title plus-jakarta-sans-bold" style="font-size: 30px;">Back to</p>
+                                <p class="sub-tittle plus-jakarta-sans-semi-bold" style="font-size: 13px;">Landing
+                                    Page
+                                </p>
+                                
+                            </div>
+                        </a>
+
+                        <div class="box-temperature flex flex-column items-center">
+
+                            <p class="title plus-jakarta-sans-bold" style="font-size: 25px;">Temperature</p>
+                            </p>
+                            <p class="sub-tittle plus-jakarta-sans-semi-bold" style="font-size: 80px ;"><span
+                                    id="tempCard"></span>
+                                <span style="font-size: 10px;">°C</span>
+                            </p>
+                        </div>
+
+                        <div class="box-humidity">
+
+                            <p class="title plus-jakarta-sans-bold" style="font-size: 15px;">Humidity</p>
+                            <p class="sub-tittle plus-jakarta-sans-semi-bold" style="font-size: 40px    ;"><span
+                                    id="hum"></span> <span style="font-size: 13px;">%</span>
+                            </p>
+
+                        </div>
+                    </div>
+
+                    <div class="row-2 flex" style="gap: 25px;">
+
+                        <div class="left flex flex-column" style="gap: 25px;">
+
+                            <div class="time-widget c-white"
+                                style="width: 400px; height: 300px; border-radius: 50px; background-color: black;">
+                                <p class="title plus-jakarta-sans-bold" style="font-size: 20px;" id="day">Thursday, march 5</p>
+                                <p class="sub-tittle plus-jakarta-sans-semi-bold" style="font-size: 60px;" id="date"> <span
+                                        style="font-size: 10px;">:</span> 
+                                </p>
+                                <p class="sub-tittle plus-jakarta-sans-semi-bold" style="font-size: 13px    ;" id="city">Bandung
+                                </p>
+
+                            </div>
+
+                            <div class="distance-card"
+                                style="width: 400px; height: 132px; border-radius:50px; background-color: #ffffff;">
+                                <p class="title plus-jakarta-sans-bold" style="font-size: 20px;">Distance</p>
+                                <p class="sub-tittle plus-jakarta-sans-semi-bold" style="font-size: 35px    ;"><span
+                                        class="jarakValue"></span> <span style="font-size: 16px;">cm</span></p>
+                            </div>
+                        </div>
+                        <div class="right">
+                            <div class="color">
+
+                                <p class="plus-jakarta-sans-bold">Lamps Color</p>
+
+
+                                <span class="color-preview" id="colorPreview"></span>
+                                <div class="color-pallete-wrapper flex justify-center" style="gap: 10px; ">
+
+                                    <div id="colorPalette" class="grid column-5" style="gap: 6px;flex: 1;"></div>
+
+                                </div>
+                                <div style="display: fle    x; justify-content: start; gap: 10px; align-items: center;">
+                                    <button class="apply-button plus-jakarta-sans-semi-bold" id="applyBtn"
+                                        onmouseenter=" this.style.background='#333'" onmouseleave="
+                                        this.style.background='#1a1a1a'"
+                                        onmousedown=" this.style.transform='scale(0.95)'"
+                                        onmouseup=" this.style.transform='scale(1)'">Apply</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class=" right flex flex-column" style=" width: 440px; height: 770px; gap: 25px;">
+
+                <div class="servo-card flex flex-column justify-center items-center"
+                    style="background-color: black; width: 440px; height: 335px; border-radius: 50px;" id="servoCard">
+
+                    <div class="value-distance flex flex-column justify-start">
+                        <span class="plus-jakarta-sans-regular c-white" style="font-size:20px ;">Degree's</span>
+                        <p class="input-degree plus-jakarta-sans-regular c-white" style="font-size:25px;"> 90
+                            <span style="font-size: 10px; color: #8b8b8b;">/ 180</span>
+                        </p>
+                    </div>
+                    <div>
+                        <canvas id="knobCanvas" width="220" height="140"
+                            style="cursor:grab;touch-action:none;"></canvas>
+                    </div>
+
+                </div>
+
+                <div class="weather-card c-white" id="weatherCard"
+                    style="width: 440px; height: 410px; border-radius: 50px; background-color: black; gap: 30px;">
+
+                    <div class="value flex between">
+                        <span class="plus-jakarta-sans-bold" id="temp" temp style="font-size: 70px;"></span>
+                        <span class="plus-jakarta-sans-bold c-white" id="status" temp style=" font-size: 80px;"></span>
+                    </div>
+                    <div>
+                        <div class="city">
+                            <p class=" plus-jakarta-sans-bold" style="font-size: 50px;" ;>Bandung</p>
+                            <p class="plus-jakarta-sans-semi-bold" id="statusText" style="font-size: 20px;"></p>
+                        </div>
+
+                        <div class="secondary-value flex" style="font-size: 40px; gap: 40px; margin-top:45px;">
+                            <div class="wind flex flex-column items-center">
+                                <i class="bi bi-wind"></i>
+                                <p id="wind" class="plus-jakarta-sans-semi-bold" style="font-size: 20px;"></p>
+                            </div>
+                            <div class="humidity flex flex-column items-center">
+                                <i class="bi bi-droplet-fill"></i>
+                                <p id="humidity" class="plus-jakarta-sans-semi-bold" style="font-size: 20px"></p>
+                            </div>
+                            <div class="uv-index flex flex-column items-center">
+                                <i class="bi bi-brightness-high-fill"></i>
+                                <p id="uv" class="plus-jakarta-sans-semi-bold" style="font-size: 20px"></p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class=" apply-toast" id="applyToast">Color applied!
+    </div>
+    <script src="../logicJs/dashboard.js" type="module"></script>
+    <script src="../logicJs/api/weatherApi.js"></script>
+
 </body>
+
 </html>

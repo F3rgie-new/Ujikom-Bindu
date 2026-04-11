@@ -1,0 +1,126 @@
+* {
+    padding: 0;
+    margin: 0;
+}
+
+
+.side-bar {
+    background-color: black;
+    width: 100px;
+    height: 900px;
+
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    padding-top: 30px;
+}
+
+.side-bar img {
+    width: 60px;
+    /* kontrol ukuran */
+    height: auto;
+}
+
+.row-1 div {
+    background-color: #ffffff;
+    width: 250px;
+    height: 200px;
+    border-radius: 50px;
+    box-sizing: border-box;
+    padding: 20px 30px;
+}
+
+.row-2 .left .distance-card {
+    box-sizing: border-box;
+    padding: 20px 30px;
+}
+
+.box-danger {
+    background-image: url('/assets/vector/dashboard/dangerCloud.svg');
+}
+
+.box-temperature {
+    background-image: url('/assets/vector/dashboard/cloudTemp.svg');
+}
+
+.box-humidity {
+    background-image: url('/assets/vector/seaMono.svg');
+    background-position: bottom;
+    background-repeat: no-repeat;
+}
+
+.distance-card {
+    background-image: url('/assets/vector/dashboard/fishMapMono.svg');
+    background-repeat: no-repeat;
+    background-position: 100% 0%;
+}
+
+.time-widget {
+    box-sizing: border-box;
+    padding: 40px;
+    background-image: url('/assets/vector/dashboard/gedungSateVector.svg');
+    background-repeat: no-repeat;
+    background-position: 100% 100%;
+}
+
+.color {
+    box-sizing: border-box;
+    padding: 30px;
+
+    width: 375px;
+    height: 457px;
+    background-color: #ffffff;
+    border-radius: 50px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 40px;
+
+
+}
+
+.color-preview {
+    background-color: #ff0000;
+    width:auto;
+    height: 50px;
+    border-radius: 8px;
+    border: 2px solid rgba(0, 0, 0, 0.08);
+    transition: background-color 0.2s ease;
+}
+
+.apply-button {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1.5px solid #1a1a1a;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+    white-space: nowrap;
+}
+
+.apply-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: #1a1a1a;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.25s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+    z-index: 999;
+}
+
+.weather-card{
+    box-sizing: border-box;
+    padding:40px;
+    display: flex;
+    flex-direction: column;
+}

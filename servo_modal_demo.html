@@ -1,0 +1,171 @@
+
+<div style="min-height:500px;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;border-radius:var(--border-radius-lg);">
+  <div style="width:320px;border-radius:16px;overflow:hidden;font-family:var(--font-sans);">
+
+    <div id="servoModal" style="background:#111827;padding:24px 24px 16px;display:flex;justify-content:flex-end;">
+      <div style="width:60px;height:60px;background:radial-gradient(circle at 40% 35%,#b0b8c8,#6b7585);border-radius:50%;position:absolute;left:50%;transform:translateX(-50%) translateY(-8px);box-shadow:0 4px 16px rgba(0,0,0,0.5);"></div>
+      <button onclick="closeModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;line-height:1;">✕</button>
+    </div>
+
+    <div style="background:#0B1323;padding:28px 24px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;position:relative;min-height:320px;">
+
+      <div style="text-align:center;color:#fff;">
+        <div style="font-size:17px;font-weight:700;letter-spacing:0.3px;">Bindu, Servo Control</div>
+        <div style="font-size:10px;color:#9ca3af;margin-top:4px;">Welcome back, Rizky Galih Saputra</div>
+      </div>
+
+      <div style="position:absolute;bottom:90px;left:36px;">
+        <span style="font-size:8px;color:#9ca3af;display:block;margin-bottom:2px;">Degree's</span>
+        <p class="input-degree" id="inputDegree" style="margin:0;font-size:26px;color:#fff;font-weight:600;line-height:1;">
+          90 <span style="font-size:10px;color:#6b7280;">/ 180</span>
+        </p>
+      </div>
+
+      <div style="position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);">
+        <canvas id="knobCanvas" width="220" height="140" style="cursor:grab;touch-action:none;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+// Nilai sudut saat ini (0-180 derajat), dimulai dari 90 (tengah)
+let currentDegree = 90;
+let isDragging = false;
+
+// ─── Elemen DOM ──────────────────────────────────────────────────────────────
+const canvas = document.getElementById('knobCanvas');
+const ctx = canvas.getContext('2d');
+const displayEl = document.getElementById('inputDegree');
+
+// ─── Konfigurasi Knob ────────────────────────────────────────────────────────
+// Pusat lingkaran busur
+const cx = 110, cy = 140;
+const radius = 90;
+// Busur dimulai dari 180° (kiri) ke 0° (kanan) melalui bawah (setengah lingkaran)
+const startAngle = Math.PI;       // 180° dalam radian = kiri
+const endAngle   = 2 * Math.PI;   // 360° dalam radian = kanan
+
+// ─── Konversi: derajat servo (0-180) → sudut kanvas (radian) ─────────────────
+function degreeToAngle(deg) {
+  // 0° servo = kiri busur, 180° servo = kanan busur
+  return startAngle + (deg / 180) * Math.PI;
+}
+
+// ─── Konversi: posisi kursor (x,y) → derajat servo (0-180) ──────────────────
+function positionToDegree(x, y) {
+  const rect = canvas.getBoundingClientRect();
+  // Hitung vektor dari pusat ke posisi kursor
+  const dx = (x - rect.left) - cx;
+  const dy = (y - rect.top)  - cy;
+  // Hitung sudut menggunakan atan2
+  let angle = Math.atan2(dy, dx);
+  // Pastikan sudut berada dalam rentang busur (π hingga 2π)
+  if (angle < 0) angle += 2 * Math.PI;
+  // Klem ke rentang busur yang valid
+  if (angle < startAngle) angle = startAngle;
+  if (angle > endAngle)   angle = endAngle;
+  // Konversi ke derajat servo (0-180)
+  return Math.round(((angle - startAngle) / Math.PI) * 180);
+}
+
+// ─── Gambar Knob ─────────────────────────────────────────────────────────────
+function drawKnob() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const thumbAngle = degreeToAngle(currentDegree);
+
+  // Busur latar (trek abu-abu)
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, startAngle, endAngle);
+  ctx.strokeStyle = '#374151';
+  ctx.lineWidth = 14;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Busur aktif (putih, dari 0° servo hingga posisi saat ini)
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, startAngle, thumbAngle);
+  ctx.strokeStyle = '#d1d5db';
+  ctx.lineWidth = 14;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Posisi thumb (lingkaran kecil)
+  const tx = cx + radius * Math.cos(thumbAngle);
+  const ty = cy + radius * Math.sin(thumbAngle);
+
+  // Lingkaran thumb (putih terang)
+  ctx.beginPath();
+  ctx.arc(tx, ty, 13, 0, 2 * Math.PI);
+  ctx.fillStyle = '#e5e7eb';
+  ctx.fill();
+
+  // Garis dari thumb ke pusat (gaya pointer)
+  ctx.beginPath();
+  ctx.moveTo(tx, ty);
+  ctx.lineTo(cx, cy);
+  ctx.strokeStyle = '#6b7280';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+// ─── Perbarui tampilan derajat di UI ─────────────────────────────────────────
+function updateDisplay() {
+  displayEl.innerHTML = currentDegree + ' <span style="font-size:10px;color:#6b7280;">/ 180</span>';
+  drawKnob();
+}
+
+// ─── Event: Drag dengan Mouse ─────────────────────────────────────────────────
+canvas.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  canvas.style.cursor = 'grabbing';
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  currentDegree = positionToDegree(e.clientX, e.clientY);
+  updateDisplay();
+});
+
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+  canvas.style.cursor = 'grab';
+});
+
+// ─── Event: Drag dengan Sentuhan (Touch) ─────────────────────────────────────
+canvas.addEventListener('touchstart', (e) => {
+  isDragging = true;
+  e.preventDefault();
+}, { passive: false });
+
+window.addEventListener('touchmove', (e) => {
+  if (!isDragging) return;
+  const touch = e.touches[0];
+  currentDegree = positionToDegree(touch.clientX, touch.clientY);
+  updateDisplay();
+  e.preventDefault();
+}, { passive: false });
+
+window.addEventListener('touchend', () => { isDragging = false; });
+
+// ─── Event: Keyboard (panah kiri/kanan untuk presisi) ────────────────────────
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') {
+    currentDegree = Math.min(180, currentDegree + 1);
+    updateDisplay();
+  } else if (e.key === 'ArrowLeft') {
+    currentDegree = Math.max(0, currentDegree - 1);
+    updateDisplay();
+  }
+});
+
+// ─── Tombol tutup modal (simulasi) ───────────────────────────────────────────
+function closeModal() {
+  alert('Modal ditutup. Derajat terakhir: ' + currentDegree + '°');
+}
+
+// ─── Gambar awal ─────────────────────────────────────────────────────────────
+updateDisplay();
+</script>
