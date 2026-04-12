@@ -21,6 +21,10 @@
     height: auto;
 }
 
+.container {
+    padding: 35px 76px;
+}
+
 .row-1 div {
     background-color: #ffffff;
     width: 250px;
@@ -37,10 +41,14 @@
 
 .box-danger {
     background-image: url('/assets/vector/dashboard/dangerCloud.svg');
+    background-position: bottom;
+    background-repeat: no-repeat;
 }
 
 .box-temperature {
     background-image: url('/assets/vector/dashboard/cloudTemp.svg');
+    background-position: bottom;
+    background-repeat: no-repeat;
 }
 
 .box-humidity {
@@ -82,7 +90,7 @@
 
 .color-preview {
     background-color: #ff0000;
-    width:auto;
+    width: auto;
     height: 50px;
     border-radius: 8px;
     border: 2px solid rgba(0, 0, 0, 0.08);
@@ -118,9 +126,134 @@
     z-index: 999;
 }
 
-.weather-card{
+.weather-card {
     box-sizing: border-box;
-    padding:40px;
+    padding: 40px;
     display: flex;
     flex-direction: column;
+}
+
+/* =========================
+   RESPONSIVE MOBILE
+========================= */
+@media (max-width: 768px) {
+
+    body {
+        flex-direction: column;
+    }
+
+    /* Sidebar jadi atas */
+    .left {
+        width: 100% !important;
+    }
+
+    .side-bar {
+        width: 100% !important;
+        height: 80px;
+        flex-direction: row;
+        justify-content: start;
+        align-items: center;
+        padding: 10px;
+    }
+
+    /* Main container */
+    .container {
+        padding: 10px;
+        width: 100% !important;
+    }
+
+    /* Header */
+    .header {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 10px;
+        height: auto !important;
+    }
+
+    .header p {
+        font-size: 28px !important;
+    }
+
+    /* CONTENT jadi column */
+    .content {
+        flex-direction: column;
+    }
+
+    /* LEFT & RIGHT full width */
+    .content>.left,
+    .content>.right {
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    /* ROW 1 jadi stack */
+    .row-1 {
+        flex-direction: column;
+    }
+
+    .row-1 div {
+        width: 100% !important;
+    }
+
+    /* ROW 2 jadi column */
+    .row-2 {
+        flex-direction: column;
+    }
+
+    .row-2 .left {
+        width: 100%;
+    }
+
+    /* Card kecil full width */
+    .time-widget,
+    .distance-card {
+        width: 100% !important;
+    }
+
+    /* Color box */
+    .color {
+        width: 100% !important;
+    }
+
+    /* Servo & Weather */
+    .servo-card,
+    .weather-card {
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    .box-danger {
+        background-size: 100%;
+    }
+    .box-temperature {
+        background-size: 100%;
+    }
+    .box-humidity {
+        background-size: 100%;
+    }
+
+
+    /* Font scaling */
+    .box-temperature .sub-tittle {
+        font-size: 50px !important;
+    }
+
+    .box-humidity .sub-tittle {
+        font-size: 30px !important;
+    }
+
+    /* Weather text */
+    #temp {
+        font-size: 50px !important;
+    }
+
+    #status {
+        font-size: 50px !important;
+    }
+
+    /* Canvas biar ga overflow */
+    #knobCanvas {
+        width: 100%;
+        height: auto;
+    }
 }

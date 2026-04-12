@@ -261,3 +261,29 @@ document.addEventListener("DOMContentLoaded", () => {
     setInterval(updateTimeWidget, 1000);
 
 });
+
+const copyBtn = document.getElementById("copyEmailBtn");
+const emailText = document.getElementById("emailText");
+
+copyBtn.addEventListener("click", async () => {
+    const email = emailText.innerText;
+
+    try {
+        await navigator.clipboard.writeText(email);
+
+        // feedback ke user
+        copyBtn.innerHTML = "Copied! ✅";
+
+        setTimeout(() => {
+            copyBtn.innerHTML = `
+                <p id="emailText" class="plus-jakarta-sans-semi-bold" style="color: #4a4a4a;">
+                    ${email}
+                </p>
+                <i class="bi bi-copy"></i>
+            `;
+        }, 1500);
+
+    } catch (err) {
+        alert("Gagal copy, browser tidak mendukung 😢");
+    }
+});

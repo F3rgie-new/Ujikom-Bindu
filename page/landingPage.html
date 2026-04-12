@@ -95,7 +95,8 @@
 
                                     <p class="title plus-jakarta-sans-bold">Distance Sensor</p>
                                     <div class="sub-tittle " style="font-size: 10px;">
-                                        <span class="text plus-jakarta-sans-bold">Object <span class="jarakValue"></span>cm</span>
+                                        <span class="text plus-jakarta-sans-bold">Object <span
+                                                class="jarakValue"></span>cm</span>
                                         <p class="subtext plus-jakarta-sans-semi-bold c-white opacity-50"
                                             style="font-size: 7px;">
                                             Connected</p>
@@ -111,7 +112,8 @@
 
                                     <p class="title plus-jakarta-sans-bold">Temperature Sensor</p>
                                     <div class="sub-tittle " style="font-size: 10px;">
-                                        <span class="text plus-jakarta-sans-bold">Temperature <span id="tempCard"></span> °</span>
+                                        <span class="text plus-jakarta-sans-bold">Temperature <span
+                                                id="tempCard"></span> °</span>
                                         <p class="subtext plus-jakarta-sans-semi-bold c-white opacity-50"
                                             style="font-size: 7px;">
                                             Connected</p>
@@ -166,10 +168,13 @@
                     or contact me via my social profiles ✌️</div>
 
                 <div class="contact-platform flex between">
-                    <div class="email-button flex">
-                        <p class="plus-jakarta-sans-semi-bold " style="color: #4a4a4a;">rizkygalihs1108@gmail.com </p>
+                    <div class="email-button flex items-center justify-center" id="copyEmailBtn">
+                        <span id="emailText" class="plus-jakarta-sans-semi-bold" style="color: #4a4a4a;">
+                            rizkygalihs1108@gmail.com
+                        </span>
                         <i class="bi bi-copy"></i>
                     </div>
+                    <div class="copy-toast plus-jakarta-sans-bold" id="copyToast">Email copied!</div>
                     <div class="footer-social flex opacity-50">
                         <i class="bi bi-twitter-x"></i>
                         <i class="bi bi-linkedin"></i>
@@ -217,124 +222,119 @@
 
                         <div style="display: flex; flex-direction: column; gap: 10px; align-items: center;">
                             <span class="color-preview" id="colorPreview"></span>
-                            <button class="apply-button plus-jakarta-sans-semi-bold" id="applyBtn" data-bs-dismiss="modal" onmouseenter="
+                            <button class="apply-button plus-jakarta-sans-semi-bold" id="applyBtn"
+                                data-bs-dismiss="modal" onmouseenter="
                                 this.style.background='#333'" onmouseleave=" this.style.background='#1a1a1a'"
-                                                    onmousedown=" this.style.transform='scale(0.95)'"
-                                                    onmouseup=" this.style.transform='scale(1)'">Apply</button>
-                                            </div>
-                                        </div>
+                                onmousedown=" this.style.transform='scale(0.95)'"
+                                onmouseup=" this.style.transform='scale(1)'">Apply</button>
+                        </div>
+                    </div>
 
-                                    </div>
-                                </div>
-                            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class=" apply-toast btn" id="applyToast">Color applied!
+    </div>
+
+
+    <!-- Distance Modal -->
+
+    <div class="modal fade" id="distanceModal" tabindex="-1" aria-labelledby="labelModal" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+
+                <div class="modal-header justify-end items-start"
+                    style="background-image: url('/assets/vector/landingPage/underSeaHeader.svg'); background-color: #68A7DC;">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+
+                <div class="modal-body flex flex-column items-center"
+                    style="background-color: #225C8D; gap: 30px; background-image: url('/assets/vector/landingPage/fishMapBlue.svg');">
+
+                    <div class="header flex flex-column c-white">
+                        <div class="title plus plus-jakarta-sans-bold" style="font-size: 18px;">
+                            Bindu, Light Control
+                        </div>
+                        <div class="sub-title plus-jakarta-sans-medium" style="font-size: 10px;">
+                            Welcome back, Rizky
+                            Galih Saputra</div>
+                    </div>
+
+                    <div class="value-distance" style="position: absolute; bottom: 10px; right: 10px;">
+                        <div class="flex plus-jakarta-sans-bold c-white" style="font-size:35px; gap: 5px;">
+
+                            <p class="jarakValue">
+                            </p><span>cm</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Temperature Modal -->
+
+    <div class="modal fade" id="temperatureModal" tabindex="-1" aria-labelledby="labelModal" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+
+                <div class="modal-header justify-end items-start"
+                    style="background-image: url('/assets/vector/landingPage/treePatternHeader.svg'); background-color: #854627;">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+
+                <div class="modal-body flex flex-column items-center" style="background-color: #7A3E21; gap: 30px;">
+
+                    <div class="header flex flex-column c-white">
+                        <div class="title plus plus-jakarta-sans-bold" style="font-size: 18px; ">
+                            Bindu, Light Control
+                        </div>
+                        <div class="sub-title plus-jakarta-sans-medium" style="font-size: 10px;">
+                            Welcome back, Rizky
+                            Galih Saputra</div>
+                    </div>
+
+                    <div class="value-temperature">
+                        <div class="temperature flex flex-column items-center justify-center"
+                            style="background-color: #8B5A3C90;position: absolute; right: 200px; top: 80px;  width: 230px; height: 230px; border: 2px solid #6E452D; border-radius: 100%;">
+
+                            <p class="plus-jakarta-sans-semi-bold c-white">
+                                <span style="font-size:50px;" id="temp"></span> <span style="font-size: 15px;">°C</span>
+                            </p>
+                            <span class="plus-jakarta-sans-semi-regular c-white"
+                                style="font-size: 8px; position:absolute; bottom: 85px;">Temperature</span>
+
                         </div>
 
-                        <div class=" apply-toast btn"  id="applyToast">Color applied!
+                        <div class="humidity flex flex-column items-center justify-center"
+                            style="background-color: #8B5A3C90;position: absolute; right: 150px; top: 170px;  width: 120px; height: 120px; border: 2px solid #6E452D; border-radius: 100%;">
+
+                            <p class="plus-jakarta-sans-semi-bold c-white">
+                                <span style="font-size:35px; " id="hum"></span> <span style="font-size: 15px;">%</span>
+                            </p>
+                            <span class="plus-jakarta-sans-regular c-white"
+                                style="font-size: 8px; position:absolute; bottom: 38px;">Humidity</span>
+
                         </div>
 
+                    </div>
 
-                        <!-- Distance Modal -->
+                </div>
+            </div>
+        </div>
+    </div>
 
-                        <div class="modal fade" id="distanceModal" tabindex="-1" aria-labelledby="labelModal"
-                            aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
+    <!-- flame Modal -->
 
-                                <div class="modal-content">
-
-
-                                    <div class="modal-header justify-end items-start"
-                                        style="background-image: url('/assets/vector/landingPage/underSeaHeader.svg'); background-color: #68A7DC;">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                            aria-label="Tutup"></button>
-                                    </div>
-
-                                    <div class="modal-body flex flex-column items-center"
-                                        style="background-color: #225C8D; gap: 30px; background-image: url('/assets/vector/landingPage/fishMapBlue.svg');">
-
-                                        <div class="header flex flex-column c-white">
-                                            <div class="title plus plus-jakarta-sans-bold" style="font-size: 18px;">
-                                                Bindu, Light Control
-                                            </div>
-                                            <div class="sub-title plus-jakarta-sans-medium" style="font-size: 10px;">
-                                                Welcome back, Rizky
-                                                Galih Saputra</div>
-                                        </div>
-
-                                        <div class="value-distance"
-                                            style="position: absolute; bottom: 10px; right: 10px;">
-                                            <div class="flex plus-jakarta-sans-bold c-white" style="font-size:35px; gap: 5px;">
-
-                                                <p class="jarakValue" > 
-                                                </p><span>cm</span>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-
-                        <!-- Temperature Modal -->
-
-                        <div class="modal fade" id="temperatureModal" tabindex="-1" aria-labelledby="labelModal"
-                            aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
-
-                                <div class="modal-content">
-
-
-                                    <div class="modal-header justify-end items-start"
-                                        style="background-image: url('/assets/vector/landingPage/treePatternHeader.svg'); background-color: #854627;">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                            aria-label="Tutup"></button>
-                                    </div>
-
-                                    <div class="modal-body flex flex-column items-center"
-                                        style="background-color: #7A3E21; gap: 30px;">
-
-                                        <div class="header flex flex-column c-white">
-                                            <div class="title plus plus-jakarta-sans-bold" style="font-size: 18px; ">
-                                                Bindu, Light Control
-                                            </div>
-                                            <div class="sub-title plus-jakarta-sans-medium" style="font-size: 10px;">
-                                                Welcome back, Rizky
-                                                Galih Saputra</div>
-                                        </div>
-
-                                        <div class="value-temperature">
-                                            <div class="temperature flex flex-column items-center justify-center"
-                                                style="background-color: #8B5A3C90;position: absolute; right: 200px; top: 80px;  width: 230px; height: 230px; border: 2px solid #6E452D; border-radius: 100%;">
-
-                                                <p class="plus-jakarta-sans-semi-bold c-white" >
-                                                    <span style="font-size:50px;" id="temp"></span> <span style="font-size: 15px;">°C</span>
-                                                </p>
-                                                <span class="plus-jakarta-sans-semi-regular c-white"
-                                                    style="font-size: 8px; position:absolute; bottom: 85px;">Temperature</span>
-
-                                            </div>
-
-                                            <div class="humidity flex flex-column items-center justify-center"
-                                                style="background-color: #8B5A3C90;position: absolute; right: 150px; top: 170px;  width: 120px; height: 120px; border: 2px solid #6E452D; border-radius: 100%;">
-
-                                                <p class="plus-jakarta-sans-semi-bold c-white">
-                                                    <span  style="font-size:35px; " id="hum"></span> <span style="font-size: 15px;">%</span>
-                                                </p>
-                                                <span class="plus-jakarta-sans-regular c-white"
-                                                    style="font-size: 8px; position:absolute; bottom: 38px;">Humidity</span>
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- flame Modal -->
-
-                        <!-- <div class="modal fade" id="flameModal" tabindex="-1" aria-labelledby="labelModal"
+    <!-- <div class="modal fade" id="flameModal" tabindex="-1" aria-labelledby="labelModal"
                             aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered">
 
@@ -373,57 +373,52 @@
                             </div>
                         </div> -->
 
-                        <!-- Servo Modal -->
+    <!-- Servo Modal -->
 
-                        <div class="modal fade" id="servoModal" tabindex="-1" aria-labelledby="labelModal"
-                            aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
+    <div class="modal fade" id="servoModal" tabindex="-1" aria-labelledby="labelModal" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
 
-                                <div class="modal-content">
+            <div class="modal-content">
 
 
-                                    <div class="modal-header justify-end items-start"
-                                        style="background-image: url('/assets/vector/landingPage/moonHeader.svg'); background-position: bottom; background-color: #111827;">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                            aria-label="Tutup"></button>
-                                    </div>
+                <div class="modal-header justify-end items-start"
+                    style="background-image: url('/assets/vector/landingPage/moonHeader.svg'); background-position: bottom; background-color: #111827;">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
 
-                                    <div class="modal-body flex flex-column items-center"
-                                        style="background-color: #0B1323; gap: 30px; ">
+                <div class="modal-body flex flex-column items-center" style="background-color: #0B1323; gap: 30px; ">
 
-                                        <div class="header flex flex-column c-white">
-                                            <div class="title plus plus-jakarta-sans-bold" style="font-size: 18px;">
-                                                Bindu, Servo Control
-                                            </div>
-                                            <div class="sub-title plus-jakarta-sans-medium" style="font-size: 10px;">
-                                                Welcome back, Rizky
-                                                Galih Saputra</div>
-                                        </div>
-
-                                        <div class="value-distance flex flex-column"
-                                            style="position: absolute; bottom: 100px; left: 60px; gap: 2px;">
-                                            <span class="plus-jakarta-sans-regular c-white"
-                                                style="font-size:8px ;">Degree's</span>
-                                            <p class="input-degree plus-jakarta-sans-regular c-white"
-                                                style="font-size:25px;" id="inputBarang"> 90
-                                                <span style="font-size: 10px; color: #8b8b8b;" id="value"></span>
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <canvas id="knobCanvas" width="220" height="140"
-                                                style="cursor:grab;touch-action:none;"></canvas>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </div>
+                    <div class="header flex flex-column c-white">
+                        <div class="title plus plus-jakarta-sans-bold" style="font-size: 18px;">
+                            Bindu, Servo Control
                         </div>
+                        <div class="sub-title plus-jakarta-sans-medium" style="font-size: 10px;">
+                            Welcome back, Rizky
+                            Galih Saputra</div>
+                    </div>
+
+                    <div class="value-distance flex flex-column"
+                        style="position: absolute; bottom: 100px; left: 60px; gap: 2px;">
+                        <span class="plus-jakarta-sans-regular c-white" style="font-size:8px ;">Degree's</span>
+                        <p class="input-degree plus-jakarta-sans-regular c-white" style="font-size:25px;"
+                            id="inputBarang"> 90
+                            <span style="font-size: 10px; color: #8b8b8b;" id="value"></span>
+                        </p>
+                    </div>
+                    <div>
+                        <canvas id="knobCanvas" width="220" height="140"
+                            style="cursor:grab;touch-action:none;"></canvas>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
 
 
 
-                        <script src="../logicJs/landingPage.js" type="module"></script>
-                        <script
-                            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../logicJs/landingPage.js" type="module"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

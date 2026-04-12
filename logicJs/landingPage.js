@@ -250,9 +250,9 @@ window.addEventListener('mousemove', (e) => {
 window.addEventListener('mouseup', () => { isDragging = false; });
 
 // ─── EVENT TOUCH
-canvas.addEventListener('touchstart', (e) => { 
-    isDragging = true; 
-    e.preventDefault(); 
+canvas.addEventListener('touchstart', (e) => {
+    isDragging = true;
+    e.preventDefault();
 }, { passive: false });
 
 window.addEventListener('touchmove', (e) => {
@@ -283,10 +283,60 @@ updateDisplay();
 const dhtRef = ref(db, "DHT");
 
 onValue(dhtRef, (snapshot) => {
-  const data = snapshot.val();
-  if (!data) return;
+    const data = snapshot.val();
+    if (!data) return;
 
-  document.getElementById("temp").innerText = data.temperature;
-  document.getElementById("tempCard").innerText = data.temperature;
-  document.getElementById("hum").innerText = data.humidity;
+    document.getElementById("temp").innerText = data.temperature;
+    document.getElementById("tempCard").innerText = data.temperature;
+    document.getElementById("hum").innerText = data.humidity;
+});
+
+const copyBtn = document.getElementById("copyEmailBtn");
+const emailText = document.getElementById("emailText");
+
+copyBtn.addEventListener("click", async () => {
+    const email = emailText.innerText;
+
+    try {
+        await navigator.clipboard.writeText(email);
+
+        // feedback ke user
+        const copyBtn = document.getElementById("copyEmailBtn");
+        const emailText = document.getElementById("emailText");
+        const toast = document.getElementById("copyToast");
+
+        copyBtn.addEventListener("click", async () => {
+            const email = emailText.innerText;
+
+            try {
+                await navigator.clipboard.writeText(email);
+
+                showToast("Email copied!");
+
+            } catch (err) {
+                showToast("Failed to copy");
+            }
+        });
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add("show");
+
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 2000);
+        }
+
+        setTimeout(() => {
+            copyBtn.innerHTML = `
+                <p id="emailText" class="plus-jakarta-sans-semi-bold" style="color: #4a4a4a;">
+                    ${email}
+                </p>
+                <i class="bi bi-copy"></i>
+            `;
+        }, 1500);
+
+    } catch (err) {
+        alert("Gagal copy, browser tidak mendukung 😢");
+    }
 });
