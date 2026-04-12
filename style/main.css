@@ -37,6 +37,12 @@
 
 /* Helper Effect */
 
-.opacity-50{opacity: 0.5    ;}
+.opacity-50{opacity: 0.5;}
 
 .circle{border-radius: 100%;}
+
+/* Helper Hover */
+
+.card-hover {transition: transform 0.25s ease, box-shadow 0.25s ease;cursor: pointer;}
+.card-hover:hover {transform: translateY(-8px);box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);}
+.card-hover:active {transform: translateY(-3px);box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);}
